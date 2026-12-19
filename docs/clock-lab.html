@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Timing Lab • Clock walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#122f40;font:16px/1.48 system-ui,sans-serif}
+main{width:min(960px,94%);margin:3vh auto}h1{font-size:clamp(28px,5vw,43px);line-height:1.1;margin:.3em 0;letter-spacing:-.04em}h2{font-size:20px;margin:0 0 10px}
+small{font-weight:750;color:#00665d;letter-spacing:.1em}section{border:1px solid #d5e0e4;background:white;border-radius:14px;padding:18px;margin:16px 0}
+input,button,select{font:inherit;border:1px solid #adc3cc;background:white;color:inherit;border-radius:7px;padding:8px 11px;max-width:100%}input{font-family:monospace;width:100%;margin:8px 0}button,select,summary{cursor:pointer}button:hover{background:#ddeeea}button.primary{color:white;background:#00665d}button:disabled{opacity:.45}p{margin:.5em 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#track{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}.slot{background:#edf2f4;padding:9px 3px;text-align:center;border-radius:6px;min-width:0;font:14px/1.6 monospace}.slot b{display:block;font:700 21px system-ui}.a{background:#c9f1e7;color:#004e43}.b{background:#ffedc5;color:#754500}.c{background:#dce7ff;color:#203e80}
+#result{font-weight:700}#hint{color:#8f2d13}#steps{display:grid;grid-template-columns:1fr;gap:3px}.line{padding:7px 10px;display:grid;grid-template-columns:125px 1fr;gap:6px;border-radius:6px}code{overflow-wrap:anywhere;white-space:normal;font-size:15px}details{padding:10px 0;border-top:1px solid #dce5e7}summary{font-weight:600}
+@media(max-width:600px){section{padding:12px}.slot{font-size:11px}.line{grid-template-columns:1fr}#track{gap:2px}.slot b{font-size:16px}}
+</style>
+<main>
+<small>PACKET TIMING LAB &nbsp; / &nbsp; SIX-CYCLE TREE</small>
+<h1>Follow a block through the hardware</h1>
+<p>Start with A. Predict its checksum, then advance six edges. B follows one cycle later. An empty input separates B from C.</p>
+<section><div class="row"><label for="words"><strong>Block A</strong> · 1–16 hexadecimal words, padded with zeros</label>
+<select id="preset" aria-label="Input example"><option>RFC example</option><option>Double carry</option><option>Zero block</option><option>Practice vector</option></select></div>
+<input id="words" value="0001 F203 F4F5 F6F7" spellcheck="false" maxlength="95">
+<div class="row"><button id="restart">Load A and restart</button><span>B = FFFF FFFF 0001 &nbsp; · &nbsp; C = 0000</span></div><div role="alert" id="hint"></div></section>
+<section><div class="row"><h2 id="edge"></h2><div class="row"><button id="back">Back</button><button id="next" class="primary">Next edge →</button><button id="reset">Reset on next edge</button></div></div>
+<div id="track"></div><div aria-live="polite"><p id="result"></p><p id="note"></p></div>
+</section>
+<section><h2>Block A register values</h2><p>Each row records A at a different edge. The row in green is its current position. Values are hexadecimal.</p><div id="steps"></div></section>
+<section><h2>Try explaining it aloud</h2>
+<details><summary>Why does A appear after six cycles when there are seven boxes?</summary><p>Box zero captures the input at edge zero. Six intervals separate that edge from the output at edge six. At 200 MHz each interval lasts 5 ns.</p></details>
+<details><summary>Why is edge 8 empty in the default trace?</summary><p>The empty slot sampled at edge 2 arrives six cycles later. The output value has no meaning when valid_o is low.</p></details>
+<details><summary>What does reset do?</summary><p>Press reset while A is in flight. At the next edge the circuit rejects that input and clears every valid bit. Later inputs still enter on schedule. Data registers can change while invalid. Back undoes the last step in this teaching model.</p></details>
+<details><summary>What timing claim is safe to make?</summary><p>The 200 MHz integrated board implementation met setup by 0.955 ns and hold by 0.054 ns. This page models arithmetic and cycle timing only. Use Vivado for physical delays.</p></details></section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const examples=['0001 F203 F4F5 F6F7','FFFF FFFF 0001','0000','FFFF 0002']
+const hex=n=>n.toString(16).toUpperCase().padStart(4,'0')
+function trace(words){
+  const stages=[words.concat(Array(16-words.length).fill(0))]
+  while(stages.at(-1).length>1){
+    const row=stages.at(-1), sums=[]
+    for(let i=0;i<row.length;i+=2)sums.push(row[i]+row[i+1])
+    stages.push(sums)
+  }
+  const total=stages[4][0],fold=(total&65535)+(total>>>16)
+  stages.push([fold],[65535-((fold&65535)+(fold>>>16))])
+  return stages
+}
+const labels=['Input','Pairs','Groups','Halves','Total','Fold','Out']
+const names=['block_q','pairs','groups','halves','total','folded','sum_o']
+let history,blocks
+function start(){
+  const raw=el('words').value.trim().split(/\s+/)
+  if(raw.length>16||raw.some(x=>!/^[0-9a-f]{1,4}$/i.test(x))){
+    el('hint').textContent='Use 1 to 16 space-separated hex words, each 1 to 4 digits. The previous trace is still active.'
+    return
+  }
+  el('hint').textContent=''
+  blocks={A:trace(raw.map(x=>parseInt(x,16))),B:trace([65535,65535,1]),C:trace([0])}
+  history=[['A',null,null,null,null,null,null]]
+  draw()
+}
+function step(reset){
+  const n=history.length
+  if(n>9)return
+  const input=n===1?'B':n===3?'C':null
+  history.push(reset?Array(7).fill(null):[input,...history.at(-1).slice(0,6)])
+  draw()
+}
+function draw(){
+  const n=history.length-1, row=history.at(-1),out=row[6],at=row.indexOf('A')
+  el('edge').textContent='Edge '+n+' · '+(n*5)+' ns'
+  el('track').innerHTML=row.map((v,i)=>'<div class="slot '+(v||'').toLowerCase()+'">'+labels[i]+'<b>'+(v||'–')+'</b></div>').join('')
+  el('result').textContent=out?'valid_o = 1 · '+out+' gives 0x'+hex(blocks[out][6][0]):'valid_o = 0 · Ignore the output bits'
+  el('note').textContent=at>=0?'A occupies '+names[at]+'. '+(at===6?'Its checksum is ready.':(6-at)+' cycles until its result.'):(history.some(r=>r[6]==='A')?'A has already left the tree.':'Reset discarded A.')
+  el('steps').innerHTML=blocks.A.map((v,i)=>'<div class="line '+(at===i?'a':'')+'"><strong>'+i+' · '+names[i]+'</strong><code>'+(history.some(r=>r[i]==='A')?v.map(hex).join('  '):'—')+'</code></div>').join('')
+  el('next').disabled=el('reset').disabled=n>=9
+  el('back').disabled=n===0
+}
+el('preset').onchange=e=>{el('words').value=examples[e.target.selectedIndex];start()}
+el('restart').onclick=start
+el('next').onclick=()=>step(false)
+el('reset').onclick=()=>step(true)
+el('back').onclick=()=>{if(history.length>1)history.pop();draw()}
+start()
+</script></html>

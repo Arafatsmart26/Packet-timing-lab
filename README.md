@@ -1,5 +1,7 @@
 # Packet Timing Lab
 
+Start with the [ten-lesson report (PDF)](docs/Packet-Timing-Lab.pdf) or [editable Word version](docs/Packet-Timing-Lab.docx). Download the [interactive clock walkthrough](docs/clock-lab.html) and open it locally in a browser to follow three blocks, insert a reset and check the arithmetic.
+
 **A 256-bit Internet checksum engine, from SystemVerilog to a running Basys 3 and a routed Nangate45 layout.**
 
 The original datapath missed its 5 ns setup target by 7.590 ns. A registered adder tree brought internal setup slack to **+2.042 ns**. The integrated FPGA self-test met 200 MHz and ran on hardware.
