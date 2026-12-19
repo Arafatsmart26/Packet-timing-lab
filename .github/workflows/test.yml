@@ -1,0 +1,15 @@
+name: Checksum regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Check both architectures and board self-test
+        run: |
+          iverilog -g2012 -s checksum_tb -o sim rtl/*.sv tb/checksum_tb.sv
+          vvp sim | tee simulation.log
+          grep '^PASS .*board=ok' simulation.log

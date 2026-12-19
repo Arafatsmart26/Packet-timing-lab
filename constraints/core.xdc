@@ -1,0 +1,5 @@
+create_clock -name core -period 5.000 [get_ports clk]
+set_input_delay -clock core -max 1.0 [get_ports {rst valid_i data_i[*]}]
+set_input_delay -clock core -min 0.3 [get_ports {rst valid_i data_i[*]}]
+set_output_delay -clock core -max 1.0 [all_outputs]
+set_output_delay -clock core -min -0.1 [all_outputs]

@@ -1,0 +1,10 @@
+build/
+.Xil/
+*.log
+*.jou
+*.str
+xsim.dir/
+*.pb
+*.wdb
+__pycache__/
+clockInfo.txt
