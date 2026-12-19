@@ -1,5 +1,5 @@
 # Isolate internal paths from the unplaced interface in out-of-context mode.
-foreach variant {flat pipe} {
+foreach variant {flat pipe tree} {
     set dir build/$variant
     open_checkpoint $dir/routed.dcp
     set regs [all_registers]

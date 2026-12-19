@@ -24,7 +24,7 @@ def collect(variant):
     slack = r"Slack\s*\(\w+\)\s*:\s*([-\d.]+)ns"
     return {
         "variant": variant,
-        "cycles": 1 if variant == "flat" else 3,
+        "cycles": {"flat": 1, "pipe": 3, "tree": 6}[variant],
         "internal_setup_ns": field(setup, slack),
         "internal_hold_ns": field(hold, slack),
         "all_setup_ns": field(timing, r"Setup\s*:.*?Worst Slack\s+([-\d.]+)ns"),
@@ -42,7 +42,7 @@ def collect(variant):
 
 
 if __name__ == "__main__":
-    rows = [collect(name) for name in ("flat", "pipe")]
+    rows = [collect(name) for name in ("flat", "pipe", "tree")]
     Path("results").mkdir(exist_ok=True)
     with Path("results/comparison.csv").open("w", newline="", encoding="utf-8") as out:
         writer = csv.DictWriter(out, fieldnames=rows[0], lineterminator="\n")
