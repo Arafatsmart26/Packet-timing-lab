@@ -1,0 +1,15 @@
+{
+  "timing__setup__ws": 1.28427,
+  "timing__hold__ws": 0.0241923,
+  "timing__setup__tns": 0,
+  "timing__hold__tns": 0,
+  "clock__skew__setup": 0.0554396,
+  "clock__skew__hold": 0.0544796,
+  "design__die__area": 15682.6,
+  "design__instance__area__stdcell": 5571.1,
+  "design__instance__utilization": 0.427385,
+  "power__total": 0.0045938,
+  "design_powergrid__drop__worst__net:VDD__corner:default": 0.00364427,
+  "wirelength_um": 24196,
+  "klayout_markers": []
+}
