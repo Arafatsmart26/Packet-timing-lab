@@ -1,5 +1,7 @@
 export DESIGN_NAME = checksum_tree
 export PLATFORM = nangate45
+# Avoid long, wide M8 signal detours on this small block.
+override export MAX_ROUTING_LAYER = metal6
 export VERILOG_FILES = /lab/rtl/checksum_tree.sv
 export SDC_FILE = /lab/asic/core.sdc
 export CORE_UTILIZATION = 40

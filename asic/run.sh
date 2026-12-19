@@ -10,3 +10,4 @@ docker run --rm -v "$PWD/rtl:/lab/rtl:ro" -v "$PWD/asic:/lab/asic:ro" \
     make DESIGN_CONFIG=/lab/asic/config.mk WORK_HOME=/out NUM_CORES=2 finish
     make DESIGN_CONFIG=/lab/asic/config.mk WORK_HOME=/out NUM_CORES=2 drc'
 test -s build/asic/results/nangate45/checksum_tree/base/6_final.gds
+python3 asic/check.py build/asic
