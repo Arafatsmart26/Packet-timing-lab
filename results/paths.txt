@@ -1,0 +1,58 @@
+Vivado 2024.2 | build/flat/internal_max.rpt
+Slack (VIOLATED) :        -7.590ns  (required time - arrival time)
+  Source:                 block_q_reg[32]/C
+  Destination:            sum_o_reg[13]/D
+  Requirement:            5.000ns  (core rise@5.000ns - core rise@0.000ns)
+  Data Path Delay:        12.535ns  (logic 6.755ns (53.890%)  route 5.780ns (46.110%))
+  Logic Levels:           22  (CARRY4=15 LUT1=1 LUT2=2 LUT3=3 LUT5=1)
+---
+Vivado 2024.2 | build/flat/internal_min.rpt
+Slack (MET) :             0.397ns  (arrival time - required time)
+  Source:                 valid_q_reg/C
+  Destination:            valid_o_reg/D
+  Requirement:            0.000ns  (core rise@0.000ns - core rise@0.000ns)
+  Data Path Delay:        0.510ns  (logic 0.227ns (44.543%)  route 0.283ns (55.457%))
+  Logic Levels:           1  (LUT2=1)
+---
+Vivado 2024.2 | build/pipe/internal_max.rpt
+Slack (VIOLATED) :        -0.156ns  (required time - arrival time)
+  Source:                 stages.total_reg[1]/C
+  Destination:            sum_o_reg[13]/D
+  Requirement:            5.000ns  (core rise@5.000ns - core rise@0.000ns)
+  Data Path Delay:        5.103ns  (logic 3.513ns (68.836%)  route 1.590ns (31.164%))
+  Logic Levels:           12  (CARRY4=9 LUT1=1 LUT2=2)
+---
+Vivado 2024.2 | build/pipe/internal_min.rpt
+Slack (MET) :             0.161ns  (arrival time - required time)
+  Source:                 block_q_reg[2]/C
+  Destination:            stages.partial_reg[0][2]/D
+  Requirement:            0.000ns  (core rise@0.000ns - core rise@0.000ns)
+  Data Path Delay:        0.316ns  (logic 0.251ns (79.378%)  route 0.065ns (20.622%))
+  Logic Levels:           2  (CARRY4=1 LUT6=1)
+---
+Vivado 2024.2 | build/refined/internal_max.rpt
+Slack (VIOLATED) :        -0.156ns  (required time - arrival time)
+  Source:                 stages.total_reg[1]/C
+  Destination:            sum_o_reg[13]/D
+  Requirement:            5.000ns  (core rise@5.000ns - core rise@0.000ns)
+  Data Path Delay:        5.103ns  (logic 3.513ns (68.836%)  route 1.590ns (31.164%))
+  Logic Levels:           12  (CARRY4=9 LUT1=1 LUT2=2)
+---
+Vivado 2024.2 | build/refined/internal_min.rpt
+Slack (MET) :             0.161ns  (arrival time - required time)
+  Source:                 block_q_reg[2]/C
+  Destination:            stages.partial_reg[0][2]/D
+  Requirement:            0.000ns  (core rise@0.000ns - core rise@0.000ns)
+  Data Path Delay:        0.316ns  (logic 0.251ns (79.378%)  route 0.065ns (20.622%))
+  Logic Levels:           2  (CARRY4=1 LUT6=1)
+---
+Vivado 2024.2 | build/board/timing.rpt
+Setup :            0  Failing Endpoints,  Worst Slack        4.014ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.088ns,  Total Violation        0.000ns
+Slack (MET) :             4.014ns  (required time - arrival time)
+  Source:                 dut/stages.total_reg[0]/C
+  Destination:            dut/sum_o_reg[14]/D
+  Requirement:            10.000ns  (board rise@10.000ns - board rise@0.000ns)
+  Data Path Delay:        6.016ns  (logic 3.428ns (56.981%)  route 2.588ns (43.019%))
+  Logic Levels:           12  (CARRY4=9 LUT1=1 LUT2=2)
+---
