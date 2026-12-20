@@ -26,7 +26,7 @@ All three can accept a block every cycle. At 200 MHz, six cycles mean 30 ns late
 
 ## FPGA results
 
-Vivado 2024.2, xc7a35tcpg236-1, routed out of context at 5 ns. Slack covers register-to-register paths. Power uses default switching assumptions.
+Vivado, xc7a35tcpg236-1, routed out of context at 5 ns. Slack covers register-to-register paths. Power uses default switching assumptions.
 
 | Architecture | Cycles | Setup (ns) | Hold (ns) | Logic levels | LUTs | Registers | Est. dynamic |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ The [testbench](tb/checksum_tb.sv) compares all three designs against a serial r
 
 ## Reproduce
 
-From the repository root in Windows Command Prompt, run Vivado 2024.2's `settings64.bat` with Artix-7 support installed and Python 3 on PATH. Run the following commands individually.
+From the repository root in Windows Command Prompt, run Vivado's `settings64.bat` with Artix-7 support installed and Python 3 on PATH. Run the following commands individually.
 
 ```bat
 scripts\test.cmd
